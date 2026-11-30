@@ -48,6 +48,13 @@ from ._cross_section import (
     plot_cross_section,
     plot_stack_panels,
 )
+from .routing import (
+    WAVEGUIDES,
+    CalibratedWaveguideModel,
+    Waveguide,
+    use_calibrated_routing,
+    waveguide,
+)
 from .technology import siphopdk
 from .verification import DRC_RULES, LVS_RULES, drc_check, lvs_check, rules_path
 
@@ -60,6 +67,11 @@ technology = siphopdk
 component_names = tuple(sorted(n for n in dir(component) if not n.startswith("_")))
 
 __all__ = [
+    "CalibratedWaveguideModel",
+    "WAVEGUIDES",
+    "Waveguide",
+    "use_calibrated_routing",
+    "waveguide",
     "DRC_RULES",
     "LVS_RULES",
     "__version__",

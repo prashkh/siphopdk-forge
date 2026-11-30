@@ -102,12 +102,12 @@ small_ring
 # Two Y-branches: the lower one splits the light, the upper one combines it. Two routes connect
 # them. The outer route uses a larger bend radius, so it is longer, and the MZI is unbalanced.
 #
-# The routes use an analytic waveguide model with the effective index (`n_eff`) and the group
-# index (`n_group`) of the SiPhoPDK strip waveguide at 1310 nm. `propagation_loss` is in dB/µm:
-# 2e-4 dB/µm is 2 dB/cm.
+# `use_calibrated_routing` makes the routes use SiPhoPDK's calibrated waveguide model: the
+# effective index, group index and loss of the strip waveguide at 1310 nm, and the loss of each
+# bend.
 
 # %%
-waveguide_model = pf.AnalyticWaveguideModel(n_eff=2.59, n_group=4.29, propagation_loss=2e-4)
+siphopdk.use_calibrated_routing()
 y_branch = siphopdk.component.y_branch()
 
 mzi = pf.component_from_netlist(
@@ -115,8 +115,8 @@ mzi = pf.component_from_netlist(
         "name": "MZI",
         "instances": {"lower": y_branch, "upper": {"component": y_branch, "origin": (0, 40)}},
         "routes": [
-            (("lower", "P1"), ("upper", "P2"), {"radius": 10, "model": waveguide_model}),
-            (("lower", "P2"), ("upper", "P1"), {"radius": 20, "model": waveguide_model}),
+            (("lower", "P1"), ("upper", "P2"), {"radius": 10}),
+            (("lower", "P2"), ("upper", "P1"), {"radius": 20}),
         ],
         "ports": [("lower", "P0"), ("upper", "P0")],
         "models": [pf.CircuitModel()],
@@ -195,7 +195,7 @@ if klayout_found:
         {
             "name": "MZI",
             "instances": {"lower": y_branch, "upper": {"component": y_branch, "origin": (0, 40)}},
-            "routes": [(("lower", "P1"), ("upper", "P2"), {"radius": 10, "model": waveguide_model})],
+            "routes": [(("lower", "P1"), ("upper", "P2"), {"radius": 10})],
             "ports": [("lower", "P0"), ("upper", "P0")],
         }
     )

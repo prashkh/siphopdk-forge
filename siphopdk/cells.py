@@ -14,6 +14,7 @@ import photonforge.typing as pft
 
 from . import _calibration as cal
 from ._recognition import add_recognition
+from .routing import WAVEGUIDES
 from .technology import siphopdk as _tech_fn
 
 STRIP = "SI_STRIP_O"
@@ -81,13 +82,7 @@ def _named(c, prefix, **params):
 # on the nitride layer, and then modelled with silicon's index - a SiN waveguide reporting
 # n_eff 2.79 instead of 1.64, which is a 70 percent error in delay and nothing anywhere
 # complains. Every cell that takes a `port_spec` now gets its model from this.
-_GUIDE = {
-    STRIP: (cal.N_EFF_STRIP, cal.N_GROUP_STRIP, cal.LOSS_STRIP),
-    RIB: (cal.N_EFF_RIB, cal.N_GROUP_RIB, cal.LOSS_RIB),
-    WIDE: (cal.N_EFF_STRIP, cal.N_GROUP_STRIP, cal.LOSS_STRIP),
-    MM: (cal.N_EFF_STRIP, cal.N_GROUP_STRIP, cal.LOSS_STRIP),
-    SIN: (cal.N_EFF_SIN, cal.N_GROUP_SIN, cal.LOSS_SIN),
-}
+_GUIDE = {name: (wg.n_eff, wg.n_group, wg.propagation_loss) for name, wg in WAVEGUIDES.items()}
 
 
 def _wg_model(length, *, port_spec=STRIP, extra_loss=0.0, **kwargs):

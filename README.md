@@ -57,6 +57,38 @@ with all its cells.
 makes and simulates an MZI, runs DRC and LVS on it and opens it in the GUI.
 
 
+## Routing
+
+The PhotonForge routers (`pf.parametric.route`, `route_auto`, the netlist routes, ...) build
+their waveguides from PhotonForge's own straight and bend, which use a mode-solver model by
+default. To give routed waveguides the same calibrated models as the SiPhoPDK cells, call:
+
+    siphopdk.use_calibrated_routing()
+
+From then on, every route in the session uses `siphopdk.CalibratedWaveguideModel`. It takes the
+effective index, group index and loss of the route's own waveguide (strip, rib or nitride),
+measures the drawn length, and adds the bend loss for every bend. A model passed explicitly to
+a router still takes precedence.
+
+The call changes PhotonForge's global defaults, which also apply to other PDKs and are stored in
+PHF files saved in the session. It returns a handle to undo the change:
+
+    handle = siphopdk.use_calibrated_routing()
+    ...
+    handle.restore()
+
+    with siphopdk.use_calibrated_routing():
+        chip = build_chip()
+
+To use the calibrated model for a single route only, pass it explicitly:
+
+    pf.parametric.route(port1=..., port2=..., model=siphopdk.CalibratedWaveguideModel())
+
+The calibrated constants of each waveguide are available from `siphopdk.waveguide`:
+
+    strip = siphopdk.waveguide("SI_STRIP_O")
+    strip.n_eff, strip.n_group, strip.propagation_loss, strip.bend_loss_90, strip.dn_dT
+
 ## Port specifications
 
 | Name | Waveguide |
@@ -173,6 +205,14 @@ teaching and for trying out a design flow, not for predicting the performance of
 
 
 ## Changelog
+
+### Unreleased
+
+- `use_calibrated_routing`: makes the PhotonForge routers use the calibrated waveguide models,
+  with a notice, and returns a handle to undo the change.
+- `CalibratedWaveguideModel`: analytic model of a SiPhoPDK waveguide, bend or whole route, with
+  the constants of its own port specification.
+- `waveguide` and `WAVEGUIDES`: the calibrated constants of each waveguide as a public interface.
 
 ### 1.0.0 - 2026-10-15
 
